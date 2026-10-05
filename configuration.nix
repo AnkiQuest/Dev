@@ -28,9 +28,13 @@ in
         enable = true;
         inherit domain;
         registration = true;
-        ntfy = "https://ntfy.sh";
         weekTimezone = "UTC";
         weekRolloverHour = 0;
+      };
+      # nginx logs visitor IPs. Keep a week, as the privacy notice says.
+      logrotate.settings.nginx = {
+        frequency = "daily";
+        rotate = 6; # plus today's log: 7 days
       };
       nginx = {
         enable = true;

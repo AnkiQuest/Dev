@@ -42,6 +42,14 @@ in
         recommendedOptimisation = true;
         recommendedProxySettings = true;
         recommendedGzipSettings = true;
+        # Ten requests a second per address, with room for a page and all its
+        # profile pictures at once; past that nginx answers 429 before
+        # AnkiQuest sees the request.
+        appendHttpConfig = ''
+          limit_req_zone $binary_remote_addr zone=ankiquest:10m rate=10r/s;
+          limit_req_status 429;
+        '';
+        virtualHosts.${domain}.locations."/".extraConfig = "limit_req zone=ankiquest burst=100 nodelay;";
       };
     };
 

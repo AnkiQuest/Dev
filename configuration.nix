@@ -21,6 +21,9 @@ in
     networking.networkmanager.enable = lib.mkForce false;
     hardware.enableAllFirmware = lib.mkForce false;
 
+    # Configured from this flake, not from instance user data.
+    virtualisation.amazon-init.enable = false;
+
     networking.firewall.allowedTCPPorts = [80 443];
 
     services = {

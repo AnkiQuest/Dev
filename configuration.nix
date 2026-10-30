@@ -31,6 +31,7 @@ in
         enable = true;
         inherit domain;
         registration = true;
+        ntfy = "https://ntfy.sh";
         weekTimezone = "UTC";
         weekRolloverHour = 0;
       };

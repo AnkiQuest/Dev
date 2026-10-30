@@ -32,6 +32,7 @@ in
         inherit domain;
         registration = true;
         ntfy = "https://ntfy.sh";
+        streakMinutes = 10;
         weekTimezone = "UTC";
         weekRolloverHour = 0;
       };

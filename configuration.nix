@@ -9,7 +9,7 @@ in
     ...
   }: {
     # The public AnkiQuest server: an EC2 instance, booted from
-    # the official NixOS AMI.
+    # the official NixOS AMI. It is too small to build itself.
     imports = [
       (modulesPath + "/virtualisation/amazon-image.nix")
       "${paths.roles}/base.nix"

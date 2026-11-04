@@ -26,7 +26,45 @@ in
 
     networking.firewall.allowedTCPPorts = [80 443];
 
+    # A t3.micro has about 930 MB and only zram behind it. On 2026-11-01 one
+    # `nix eval` over SSH took all of it, and nginx, AnkiQuest and sshd stopped
+    # answering until a reboot from the console. Logins and Nix now get a
+    # share of the box each, and whatever runs over it dies alone inside its
+    # cgroup; the services that make this a server go last if it comes to that.
+    systemd = {
+      slices."user-" = {
+        overrideStrategy = "asDropin";
+        sliceConfig = {
+          MemoryHigh = "400M";
+          MemoryMax = "500M";
+          MemorySwapMax = "250M";
+        };
+      };
+      services = {
+        nix-daemon.serviceConfig = {
+          MemoryHigh = "400M";
+          MemoryMax = "500M";
+          MemorySwapMax = "250M";
+        };
+        ankiquest.serviceConfig.OOMScoreAdjust = -900;
+        nginx.serviceConfig.OOMScoreAdjust = -900;
+        sshd.serviceConfig.OOMScoreAdjust = -900;
+      };
+    };
+
     services = {
+      # Steps in before the kernel starts thrashing zram, which is when the box
+      # stops answering: Nix is killed first, the services only once nothing
+      # else is left.
+      earlyoom = {
+        enable = true;
+        extraArgs = [
+          "--prefer"
+          "^(nix|nix-daemon)$"
+          "--avoid"
+          "^(ankiquest|nginx|sshd)$"
+        ];
+      };
       ankiquest = {
         enable = true;
         inherit domain;

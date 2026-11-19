@@ -1,7 +1,15 @@
 let
   domain = "ankiquest.org";
+
+  # The address before ankiquest.org. Released apps saved it and move to
+  # `domain` once /api/capabilities names it as public_url; until then their
+  # API calls are answered here. Browsers go to `domain`, where the server's
+  # Origin check expects them. nginx gets its
+  # certificate itself.
+  oldDomain = "ankiquest.rationality-munich.com";
 in
   {
+    config,
     paths,
     modulesPath,
     lib,
@@ -93,7 +101,17 @@ in
           limit_req_zone $binary_remote_addr zone=ankiquest:10m rate=10r/s;
           limit_req_status 429;
         '';
-        virtualHosts.${domain}.locations."/".extraConfig = "limit_req zone=ankiquest burst=100 nodelay;";
+        virtualHosts = {
+          ${domain}.locations."/".extraConfig = "limit_req zone=ankiquest burst=100 nodelay;";
+          ${oldDomain} = {
+            forceSSL = true;
+            enableACME = true;
+            locations = {
+              "/api/" = config.services.nginx.virtualHosts.${domain}.locations."/";
+              "/".return = "301 https://${domain}$request_uri";
+            };
+          };
+        };
       };
     };
 

@@ -1,5 +1,5 @@
 let
-  domain = "ankiquest.rationality-munich.com";
+  domain = "ankiquest.org";
 in
   {
     paths,

@@ -1,5 +1,5 @@
 let
-  domain = "ankiquest.rationality-munich.com";
+  domain = "ankiquest.org";
 in
   {
     paths,
@@ -68,6 +68,7 @@ in
       ankiquest = {
         enable = true;
         inherit domain;
+        configuredTokens = "enabled";
         registration = true;
         ntfy = "https://ntfy.sh";
         streakMinutes = 10;

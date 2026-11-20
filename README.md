@@ -7,3 +7,7 @@ It is mounted as a git submodule in float3/nixos, and `configuration.nix` import
 - `configuration.nix`: the host, nginx, ACME and the AnkiQuest service settings.
 
 The history up to the split comes from float3/nixos.
+
+## Licence
+
+AGPL-3.0-or-later ([LICENSE](LICENSE)).

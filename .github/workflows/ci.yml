@@ -30,7 +30,9 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Check formatting
-        run: nix run nixpkgs#alejandra -- --check .
+        # The alejandra of AnkiQuest-Dev, the formatter every AnkiQuest
+        # repository uses.
+        run: nix run github:AnkiQuest/AnkiQuest-Dev#formatter.x86_64-linux -- --check .
 
       - name: Check launch.sh
         run: nix run nixpkgs#shellcheck -- launch.sh

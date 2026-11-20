@@ -21,8 +21,12 @@ in
     imports = [
       (modulesPath + "/virtualisation/amazon-image.nix")
       "${paths.roles}/base.nix"
+      "${paths.roles}/github-runner.nix"
       inputs.ankiquest.nixosModules.default
     ];
+
+    # Only API automation fits beside the public server on a t3.micro.
+    float3.githubRunner.mode = "light";
 
     # EC2 configures its interface over DHCP; NetworkManager would fight it,
     # and there is no hardware to need firmware for.
@@ -76,7 +80,6 @@ in
       ankiquest = {
         enable = true;
         inherit domain;
-        configuredTokens = "enabled";
         registration = true;
         ntfy = "https://ntfy.sh";
         streakMinutes = 10;

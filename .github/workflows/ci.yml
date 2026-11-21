@@ -15,24 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # AnkiQuest-Dev's shared Nix check. This repository has no flake, so the
+  # formatter (alejandra) and dev shell are AnkiQuest-Dev's.
   lint:
     name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Install Nix
-        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-        with:
-          extra_nix_config: |
-            accept-flake-config = false
-            experimental-features = nix-command flakes
-
-      - name: Check formatting
-        # The alejandra of AnkiQuest-Dev, the formatter every AnkiQuest
-        # repository uses.
-        run: nix run github:AnkiQuest/AnkiQuest-Dev#formatter.x86_64-linux -- --check .
-
-      - name: Check launch.sh
-        run: nix run nixpkgs#shellcheck -- launch.sh
+    uses: AnkiQuest/AnkiQuest-Dev/.github/workflows/nix-check.yml@master
+    with:
+      flake: github:AnkiQuest/AnkiQuest-Dev
+      flake-check: false
+      actionlint: true
+      run: nix run nixpkgs#shellcheck -- launch.sh

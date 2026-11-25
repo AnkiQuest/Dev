@@ -79,8 +79,6 @@ in
         registration = true;
         ntfy = "https://ntfy.sh";
         streakMinutes = 10;
-        weekTimezone = "UTC";
-        weekRolloverHour = 0;
       };
       # nginx logs visitor IPs. Keep a week, as the privacy notice says.
       logrotate.settings.nginx = {

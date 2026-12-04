@@ -1,6 +1,6 @@
 ## This repository
 
-AnkiQuest-Anki-Desktop-Ftl is a fork of [ankitects/anki-desktop-ftl](https://github.com/ankitects/anki-desktop-ftl): the strings of Anki's desktop app (Fluent `.ftl` files), AnkiQuest-Anki's `ftl/qt-repo` submodule.
+AnkiQuest/anki-desktop-ftl is a fork of [ankitects/anki-desktop-ftl](https://github.com/ankitects/anki-desktop-ftl): the strings of Anki's desktop app (Fluent `.ftl` files), AnkiQuest-Anki's `ftl/qt-repo` submodule.
 
 - **Branches.** `master` is ankitects/anki-desktop-ftl `main` plus our changes. Work from `master` and open pull requests against it.
 - **Upstream merges** come from the sync job's pull request, `sync/ankitects/anki-desktop-ftl`; merge with a merge commit.

@@ -21,14 +21,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # AnkiQuest-Dev's shared Nix check: the flake check (formatting
+  # AnkiQuest/Dev's shared Nix check: the flake check (formatting
   # included), actionlint, zizmor (rules in .github/zizmor.yml) and the
   # split point below in the dev shell.
   # shared.md has no "This repository" heading; each section starts with
   # it and has no other second-level heading. upstream.md has no heading
   # (AnkiQuest-Sync adds "## Upstream guidance") and names {upstream}.
   check:
-    uses: AnkiQuest/AnkiQuest-Dev/.github/workflows/nix-check.yml@master
+    uses: AnkiQuest/Dev/.github/workflows/nix-check.yml@master
     with:
       format: ""
       actionlint: true

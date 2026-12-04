@@ -32,14 +32,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # AnkiQuest-Dev's shared Nix check. This repository has no flake, so the
-  # formatter (alejandra) and dev shell are AnkiQuest-Dev's.
+  # AnkiQuest/Dev's shared Nix check. This repository has no flake, so the
+  # formatter (alejandra) and dev shell are AnkiQuest/Dev's.
   # zizmor audits the workflows with the rules in .github/zizmor.yml.
   lint:
     name: Lint
-    uses: AnkiQuest/AnkiQuest-Dev/.github/workflows/nix-check.yml@master
+    uses: AnkiQuest/Dev/.github/workflows/nix-check.yml@master
     with:
-      flake: github:AnkiQuest/AnkiQuest-Dev
+      flake: github:AnkiQuest/Dev
       flake-check: false
       actionlint: true
       zizmor: true

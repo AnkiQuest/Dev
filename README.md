@@ -1,4 +1,4 @@
-# AnkiQuest-Hosting
+# AnkiQuest/Hosting
 
 The NixOS configuration of the host that serves ankiquest.org.
 

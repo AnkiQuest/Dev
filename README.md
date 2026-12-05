@@ -394,7 +394,7 @@ repository's `.github/ankiquest-ci.yml` says what `server-data` and
 
 | Command | Does |
 |---|---|
-| `art` | Downloads the pinned AnkiQuest-Art assets it is given, checks their SHA-256 and unpacks the zips |
+| `art` | Downloads the pinned Art assets it is given from the repository the pin names, checks their SHA-256 and unpacks the zips |
 | `server-data` | Copies AnkiQuest-Server `master`'s fixtures and API examples into the repository's test folders |
 | `art-guard` | Fails on committed companion pictures |
 | `screenshot-baseline` | Waits for the screenshot baseline of the exact base commit |

@@ -7,8 +7,7 @@
 # drawings are uploaded as the `banner` artifact, to be committed when
 # they differ.
 #
-# The companion pose comes from its master in the pinned AnkiQuest-Art
-# release. Screens that are not committed (Android records them with
+# The companion pose comes from its master in the pinned Art release. Screens that are not committed (Android records them with
 # Gradle) come from an artifact of an earlier job in the caller.
 #
 #   jobs:
@@ -71,9 +70,9 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: cargo install --locked --git https://github.com/AnkiQuest/Dev --branch master --root . ankiquest-ci ankiquest-banner
 
-      # A caller that consumes AnkiQuest-Art stages the release its
-      # ankiquest-art.json pins; the banner's duo master comes from it. No
-      # repository checks out AnkiQuest-Art as a submodule.
+      # A caller that consumes Art stages the release its
+      # ankiquest-art.json pins, from the repository the pin names; the
+      # banner's duo master comes from it.
       - name: Stage the pinned art release
         if: hashFiles('ankiquest-art.json') != ''
         run: '"$RUNNER_TEMP/bin/ankiquest-ci" art --out art masters.zip manifest.json'

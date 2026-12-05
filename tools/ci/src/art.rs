@@ -1,4 +1,6 @@
-//! Assets of the AnkiQuest-Art release `ankiquest-art.json` pins.
+//! Assets of the Art release `ankiquest-art.json` pins, downloaded from the
+//! repository the pin names. A pin from before it named one means
+//! AnkiQuest-Art.
 
 use std::path::Path;
 use std::process::Command;
@@ -11,7 +13,12 @@ use crate::{files, zip};
 
 pub const PIN: &str = "ankiquest-art.json";
 
-const RELEASES: &str = "https://github.com/AnkiQuest/AnkiQuest-Art/releases/download";
+/// The repository of a pin that names none: AnkiQuest-Art published every
+/// release before the pin named its repository.
+const DEFAULT_REPOSITORY: &str = "AnkiQuest/AnkiQuest-Art";
+
+/// The organisation every release repository belongs to.
+const OWNER: &str = "AnkiQuest";
 
 /// One retry survives a dropped connection, a 5xx or an expired redirect; a
 /// wrong pin (4xx) fails at once.
@@ -38,10 +45,14 @@ pub fn stage(
     let text = files::text(pin)?;
     let pin: Value = serde_json::from_str(&text).map_err(|e| format!("{PIN}: {e}"))?;
     let tag = tag(&pin)?;
+    let repository = repository(&pin)?;
     let mut found = Vec::new();
     for name in assets {
         let expected = pinned(&pin, name)?;
-        let bytes = fetch(&format!("{RELEASES}/{tag}/{name}"), &mut download)?;
+        let bytes = fetch(
+            &format!("https://github.com/{repository}/releases/download/{tag}/{name}"),
+            &mut download,
+        )?;
         let actual = sha256(&bytes);
         if actual != expected {
             return Err(format!(
@@ -78,7 +89,7 @@ pub fn stage(
     for (path, bytes) in writes {
         files::write(&folder, &path, bytes)?;
     }
-    println!("AnkiQuest-Art {tag}: {}", assets.join(", "));
+    println!("{repository} {tag}: {}", assets.join(", "));
     Ok(())
 }
 
@@ -90,6 +101,24 @@ fn tag(pin: &Value) -> Result<&str, String> {
         return Err(format!("{PIN} names no AnkiQuest-Art release"));
     }
     Ok(tag)
+}
+
+/// The repository that published the pinned release: `AnkiQuest/<name>`, a
+/// name GitHub allows, so the pin can't point a download anywhere else.
+fn repository(pin: &Value) -> Result<&str, String> {
+    let repository = match &pin["repository"] {
+        Value::Null => DEFAULT_REPOSITORY,
+        value => value.as_str().unwrap_or(""),
+    };
+    let name = repository
+        .strip_prefix(OWNER)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .unwrap_or("");
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.');
+    if name.is_empty() || name.starts_with('.') || !name.bytes().all(allowed) {
+        return Err(format!("{PIN} names an invalid repository {repository}"));
+    }
+    Ok(repository)
 }
 
 /// The SHA-256 `pin` has for `name`.
@@ -201,6 +230,41 @@ mod tests {
         let (result, _) = run(&root, "a.json", vec![Ok((200, b"{}".to_vec()))]);
         assert!(result.unwrap_err().contains("SHA-256"));
         assert_eq!(written(&root, "a.json"), None);
+    }
+
+    #[test]
+    fn the_release_comes_from_the_repository_the_pin_names() {
+        let root = tempfile::tempdir().unwrap();
+        let write = |repository: &str| {
+            let pin = serde_json::json!({
+                "repository": repository,
+                "tag": "art-24",
+                "assets": { "a.json": sha256(POSES) },
+            });
+            fs::write(root.path().join(PIN), pin.to_string()).unwrap();
+        };
+
+        write("AnkiQuest/ankiquest.github.io");
+        let (result, urls) = run(&root, "a.json", vec![Ok((200, POSES.to_vec()))]);
+        result.unwrap();
+        let moved =
+            "https://github.com/AnkiQuest/ankiquest.github.io/releases/download/art-24/a.json";
+        assert_eq!(urls, [moved]);
+
+        for repository in [
+            "Other/repo",
+            "AnkiQuest/",
+            "AnkiQuest/../x",
+            "AnkiQuest/a?b",
+        ] {
+            write(repository);
+            let (result, urls) = run(&root, "a.json", vec![]);
+            assert!(
+                result.unwrap_err().contains("invalid repository"),
+                "{repository}"
+            );
+            assert!(urls.is_empty());
+        }
     }
 
     #[test]

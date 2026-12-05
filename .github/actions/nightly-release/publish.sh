@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Publishes the files as release $TAG of $GITHUB_REPOSITORY at commit
-# $TARGET, updating the release in place. See action.yml.
+# $TARGET, updating the release in place. gh's release commands read the
+# repository from $GH_REPO, so the job needs no checkout. See action.yml.
 set -euo pipefail
 
 api="repos/$GITHUB_REPOSITORY"

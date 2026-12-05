@@ -48,6 +48,7 @@ function publish(start: Partial<State>): {status: number | null; state: State; s
       FAKE_STATE: state,
       RETRY_WAITS: '0 0 0',
       GITHUB_REPOSITORY: 'AnkiQuest/Test',
+      GH_REPO: 'AnkiQuest/Test',
       TAG: 'nightly',
       TITLE: 'Test nightly',
       NOTES: `Built from ${NEW}.`,

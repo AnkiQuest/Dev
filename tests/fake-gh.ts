@@ -59,6 +59,13 @@ function finish(code: number, out?: unknown) {
   process.exit(code === 0 ? 0 : 1);
 }
 
+// gh's release commands take the repository from GH_REPO or the git checkout.
+// The tests run outside one, as the publish job does.
+if (args[0] === 'release' && !process.env.GH_REPO) {
+  process.stderr.write('failed to run git: fatal: not a git repository\n');
+  finish(1);
+}
+
 const fault = state.faults.find(f => f.times > 0 && line.includes(f.match));
 if (fault) {
   fault.times -= 1;

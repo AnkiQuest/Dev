@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 {
-  description = "AnkiQuest-Agents: workflow tools";
+  description = "Agents: workflow tools";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";

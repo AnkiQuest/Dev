@@ -14,7 +14,7 @@ container.
 | `android-backend` | AnkiQuest/Anki-Android-Backend | `android` plus NDK r28c and r29, Rust 1.99.0 (Android targets), cargo-ndk, Anki's build tools |
 | `anki` | AnkiQuest-Anki | Rust 1.99.0, Node 22, Yarn 4, protoc, uv, n2, ninja, just, rsync |
 | `gallery` | AnkiQuest.github.io | Node 22, cwebp |
-| `default` | this repository, AnkiQuest-Sync, AnkiQuest-Agents | actionlint, alejandra, gh, jq, nixd, zizmor |
+| `default` | this repository, AnkiQuest-Sync, Agents | actionlint, alejandra, gh, jq, nixd, zizmor |
 
 Every version is in `shells/toolchains.nix`, next to the repository file it
 follows. The shells exist for `x86_64-linux`, `aarch64-linux`,
@@ -238,7 +238,7 @@ machine, give WSL half and keep the swap; if Gradle still runs out, add
 ```sh
 mkdir -p ~/src && cd ~/src
 for repo in AnkiQuest-Server AnkiQuest-Desktop AnkiQuest-Android Anki-Android-Backend AnkiQuest-Anki \
-    ankidroid-mcp AnkiconnectAndroid garmanki AnkiQuest-Sync AnkiQuest-Agents \
+    ankidroid-mcp AnkiconnectAndroid garmanki AnkiQuest-Sync Agents \
     AnkiQuest.github.io Dev; do gh repo clone "AnkiQuest/$repo"; done
 git -C Anki-Android-Backend submodule update --init
 git -C AnkiQuest.github.io submodule update --init
@@ -263,7 +263,7 @@ echo "use flake" > .envrc
 | AnkiQuest/Anki-Android-Backend | `android-backend` |
 | AnkiQuest-Anki | `anki` |
 | AnkiQuest.github.io | `gallery` |
-| AnkiQuest/Dev, AnkiQuest-Sync, AnkiQuest-Agents | `default` |
+| AnkiQuest/Dev, AnkiQuest-Sync, Agents | `default` |
 
 To try local changes to this repository, use `path:` instead:
 `use flake path:$HOME/src/Dev#android`. `.envrc` is not ignored in

@@ -105,7 +105,7 @@
         '';
       });
 in {
-  # This repository, AnkiQuest-Sync and AnkiQuest-Agents: Nix, workflows
+  # This repository, AnkiQuest-Sync and Agents: Nix, workflows
   # (actionlint, zizmor) and the GitHub CLI.
   default = pkgs.mkShell {
     packages = with pkgs; [actionlint alejandra gh jq nixd zizmor];

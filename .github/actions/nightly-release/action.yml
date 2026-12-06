@@ -42,6 +42,8 @@ runs:
     - shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
+        # gh's release commands need it outside a git checkout.
+        GH_REPO: ${{ github.repository }}
         TAG: ${{ inputs.tag }}
         TITLE: ${{ inputs.title }}
         NOTES: ${{ inputs.notes }}

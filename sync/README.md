@@ -1,4 +1,4 @@
-# AnkiQuest-Sync
+# Sync
 
 Keeps AnkiQuest's forks up to date with upstream, once a day and on demand
 (Actions, "Sync forks with upstream", Run workflow).
@@ -31,44 +31,43 @@ pull request; it stays open until merged.
   upstream commit. When upstream changes its own `CLAUDE.md` or `AGENTS.md`,
   the pull request says so.
 
-The forks are listed in `forks.json`, read by `sync.yml` and `agents.yml`. The
-logic is `tools/fork-sync`, a Rust tool tested by the `check` workflow
+The forks are listed in `sync/forks.json`, read by `sync.yml` and `agents.yml`. The
+logic is `tools/fork-sync`, a Rust tool tested by the `Sync and agents check` workflow
 (`cargo test` in `tools/fork-sync`); the workflows only call `gh` and `git`
 around it.
 
 ## AGENTS.md
 
 The `agents` job (`.github/workflows/agents.yml`) writes each repository's
-`AGENTS.md` from [Agents](https://github.com/AnkiQuest/Agents):
+`AGENTS.md` from `agents/`:
 `shared.md`, a blank line, `repos/<repository>.md`. A fork's `AGENTS.md` ends
 with an "Upstream guidance" section: upstream's own `CLAUDE.md` and
 `AGENTS.md`, verbatim, at the upstream commit the fork last merged (files that
 only point at another, such as `@AGENTS.md` or a symlink, and duplicates are
-left out), introduced by Agents' `upstream.md`. The forks are those
-in `forks.json`; `fork-sync agents ... merged` finds the commit (the merge base
+left out), introduced by `agents/upstream.md`. The forks are those
+in `sync/forks.json`; `fork-sync agents ... merged` finds the commit (the merge base
 of the fork's branch and upstream's) and reads the files through the GitHub
 API. The `sync` job writes the same section when it merges that commit, so this
 job changes it only when `upstream.md` changes or a branch's copy is out of
 date (edited by hand, or written in an older format); new upstream text
 arrives with the sync pull request. `CLAUDE.md` is
 `@AGENTS.md` in every repository. Where either differs, it commits both,
-`chore(agents): update AGENTS.md from Agents`, and pushes the commit
+`chore(agents): update AGENTS.md from Dev`, and pushes the commit
 straight to the default branch as a fast-forward: the rules were reviewed in
-Agents, so nobody reviews or merges it again, and the token's
-account bypasses the branch's ruleset. See "Landing" below. It runs daily, on
-demand, and on a `repository_dispatch` of type `agents-changed`, which
-Agents sends when its default branch changes. The repositories are
+Dev, so nobody reviews or merges it again, and the token's
+account bypasses the branch's ruleset. See "Landing" below. It runs every three
+hours, on demand, and when a merged change touches `agents/`. The repositories are
 the `TARGETS` list in that workflow; `AGENTS.md` lives on each one's default
 branch, read from GitHub.
 
 ## Art releases
 
-The `art` job (`.github/workflows/art.yml`) keeps every repository that uses
+The `art-pins` job (`.github/workflows/art-pins.yml`) keeps every repository that uses
 companion art on the latest Art release. Releases come from
 [AnkiQuest/ankiquest.github.io](https://github.com/AnkiQuest/ankiquest.github.io),
 which carries on the `art-<N>` numbering of
 [AnkiQuest-Art](https://github.com/AnkiQuest/AnkiQuest-Art), where Art lived
-before; the job takes the highest tag of either (`ART_REPOS`). The repositories are listed in `art-consumers.json`: AnkiQuest-Server,
+before; the job takes the highest tag of either (`ART_REPOS`). The repositories are listed in `sync/art-consumers.json`: AnkiQuest-Server,
 AnkiQuest-Desktop, AnkiQuest-Android and AnkiQuest.github.io.
 
 Each carries the pin file `ankiquest-art.json` at its root: the
@@ -94,21 +93,21 @@ It runs on a `repository_dispatch` of type `art-released` with client payload
 `{"tag": "art-<N>", "repository": "<owner>/<name>"}`, which the release
 workflow sends after publishing (no repository means AnkiQuest-Art); daily, taking the latest `art-<N>` release; and on demand, with an
 optional tag. One run at a time, never cancelled. The logic is
-`tools/art-pin`, a Rust tool tested by the `check` workflow
+`tools/art-pin`, a Rust tool tested by the `Sync and agents check` workflow
 (`cargo test` in `tools/art-pin`).
 
 ## Watched sources
 
 The watch follows JSchoreels’ Anki fork and its strings, the official FSRS
 library, kuma3’s RWKV core and backend, and new upstream backend versions.
-Each entry in `watched.json` has a `mode` that selects how it is updated.
+Each entry in `sync/watched.json` has a `mode` that selects how it is updated.
 
 | Mode | Sources | What happens | Reviewed |
 |---|---|---|---|
 | `merge` | kuma3's backend `rwkv` (AnkiQuest/Anki-Android-Backend); JSchoreels/anki-core-i18n `fsrs7-i18n` (AnkiQuest/anki-core-i18n) | The `sync` job merges it like an upstream on `sync/<owner>/<repo>-<ref>`. The fork keeps its `AGENTS.md`. | The target branch records which commits have landed. |
 | `pin` | open-spaced-repetition/fsrs-rs `main` (`fsrs` in AnkiQuest-Anki's `Cargo.toml`) | The `watch` job moves the `rev` in `Cargo.toml` to the source's head, runs `cargo update -p <package>`, pushes `sync/<owner>/<repo>-<ref>` and opens or updates one pull request, `chore(deps): bump <package> to <owner>/<repo> <commit>`. With that pull request open, it adds to its branch, so fixes pushed there stay. | The commit the fork's default branch pins. No `reviewed` field. |
 | `history` | JSchoreels/anki `main` and kuma3's core `rwkv` | The watcher reconstructs the complete eligible Git history, then opens a draft for review. | A merge commit preserves the filtered ancestry and its checkpoint. Closing the draft without merging stops that source. |
-| `port` | ankidroid/Anki-Android-Backend's version | A new upstream release opens or updates an issue in the fork it feeds. A fork with issues disabled gets its issue in AnkiQuest-Sync. | After porting or skipping the update, set `reviewed` to the reported version. The next run closes the issue. |
+| `port` | ankidroid/Anki-Android-Backend's version | A new upstream release opens or updates an issue in the fork it feeds. A fork with issues disabled gets its issue in Dev. | After porting or skipping the update, set `reviewed` to the reported version. The next run closes the issue. |
 
 Both scheduler forks contain trained models without redistribution rights.
 On the first import and every subsequent update, `history` reconstructs
@@ -131,7 +130,7 @@ next update checks. A pending draft keeps its original revisions and any
 human edits. A closed draft must be reopened or its reviewed history
 explicitly restored before another draft can be opened.
 
-The initial source revision comes from `reviewed` in `watched.json`.
+The initial source revision comes from `reviewed` in `sync/watched.json`.
 The accepted checkpoint at
 `.ankiquest/source-ports/history/<source-owner>/<source-repo>.json`
 records its filter version, source revisions, protected target revision
@@ -181,8 +180,8 @@ submodules `.gitmodules` names. The record's tree ID covers both paths:
    `git diff --no-ext-diff --no-textconv --no-renames <protected-commit> <proposed-commit> -- .github .gitmodules`.
    For a conflict, this compares the source side that would be pushed.
    The value `absent` means both paths are missing.
-2. Open a PR in AnkiQuest-Sync that writes the JSON record from the summary
-   to `workflow-reviews/<target-owner>/<target-repo>/<source-owner>/<source-repo>.json`.
+2. Open a PR in Dev that writes the JSON record from the summary
+   to `sync/workflow-reviews/<target-owner>/<target-repo>/<source-owner>/<source-repo>.json`.
    Include the workflow diff for the reviewer. The record names both repositories
    and the exact old and new workflow trees.
 3. A different maintainer with write access reviews the workflow diff and
@@ -200,7 +199,7 @@ A `merge`, `pin`, `draft` or `history` entry closes an issue left from when it w
 The `merge` mode applies to kuma3's backend and JSchoreels' strings. Every source is
 checked even when one fails, and the job names every failed source.
 The logic is `tools/source-watch` (also the `sync` job's matrix, `source-watch
-matrix forks.json watched.json`), a Rust tool tested by the `check` workflow.
+matrix sync/forks.json sync/watched.json`), a Rust tool tested by the `Sync and agents check` workflow.
 
 ## Landing
 
@@ -233,7 +232,7 @@ Once a push lands, an open fallback pull request is closed.
 Some branches of ours mirror a source branch: AnkiQuest-Android's
 `upstream-main` is ankidroid/Anki-Android `main`, the base of the
 `upstream/*` branches proposed to AnkiDroid. They are listed in
-`mirrors.json` (`source`, `ref`, `target`, `branch`, `why`). The `mirror` job
+`sync/mirrors.json` (`source`, `ref`, `target`, `branch`, `why`). The `mirror` job
 in `sync.yml` pushes each one to the source's commit directly, without a pull
 request. It never forces the push and never writes a default branch (`master`
 and `main` are refused, and so is whatever branch the target's `HEAD` names).
@@ -250,7 +249,7 @@ on the eight forks (the `sync` job pushes upstream and watched sources' commits,
 which may change workflows, to `sync/...` branches; the `watch` job pushes pin
 branches and opens their pull requests in the `pin` entries' targets), Contents and Pull requests read
 and write on the other repositories in `TARGETS` and in `art-consumers.json`, and Contents read on
-Agents and AnkiQuest-Art. The `watch` job writes AnkiQuest-Sync's own
+AnkiQuest.github.io. The `watch` job writes Dev's own
 issues with the job's `GITHUB_TOKEN`.
 
 - **Mirrors**: Contents and Workflows write on each target in `mirrors.json`

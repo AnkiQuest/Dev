@@ -5,6 +5,10 @@ one dev shell per kind of repository, a NixOS-on-WSL system (`ankiquest-wsl`),
 modules for NixOS and nix-darwin, a winget configuration for Windows and a dev
 container.
 
+It also holds AnkiQuest's scheduled jobs and their tools ([sync/](sync/README.md),
+`tools/fork-sync`, `tools/source-watch`, `tools/art-pin`) and the source of
+every repository's `AGENTS.md` ([agents/](agents/README.md)).
+
 | Shell | Repositories | Main tools |
 |---|---|---|
 | `server` | AnkiQuest-Server | Rust 1.100.0 (wasm32 and Android targets), cargo-ndk, Node 22, esbuild, wasm-ld, SQLite, Python 3.13, uv, JBR 21, Gradle 9 |
@@ -14,7 +18,7 @@ container.
 | `android-backend` | AnkiQuest/Anki-Android-Backend | `android` plus NDK r28c and r29, Rust 1.99.0 (Android targets), cargo-ndk, Anki's build tools |
 | `anki` | AnkiQuest-Anki | Rust 1.99.0, Node 22, Yarn 4, protoc, uv, n2, ninja, just, rsync |
 | `gallery` | AnkiQuest.github.io | Node 22, cwebp |
-| `default` | this repository, AnkiQuest-Sync, Agents | actionlint, alejandra, gh, jq, nixd, zizmor |
+| `default` | this repository | actionlint, alejandra, gh, jq, nixd, zizmor, Rust |
 
 Every version is in `shells/toolchains.nix`, next to the repository file it
 follows. The shells exist for `x86_64-linux`, `aarch64-linux`,
@@ -238,7 +242,7 @@ machine, give WSL half and keep the swap; if Gradle still runs out, add
 ```sh
 mkdir -p ~/src && cd ~/src
 for repo in AnkiQuest-Server AnkiQuest-Desktop AnkiQuest-Android Anki-Android-Backend AnkiQuest-Anki \
-    ankidroid-mcp AnkiconnectAndroid garmanki AnkiQuest-Sync Agents \
+    ankidroid-mcp AnkiconnectAndroid garmanki \
     AnkiQuest.github.io Dev; do gh repo clone "AnkiQuest/$repo"; done
 git -C Anki-Android-Backend submodule update --init
 git -C AnkiQuest.github.io submodule update --init
@@ -263,7 +267,7 @@ echo "use flake" > .envrc
 | AnkiQuest/Anki-Android-Backend | `android-backend` |
 | AnkiQuest-Anki | `anki` |
 | AnkiQuest.github.io | `gallery` |
-| AnkiQuest/Dev, AnkiQuest-Sync, Agents | `default` |
+| AnkiQuest/Dev | `default` |
 
 To try local changes to this repository, use `path:` instead:
 `use flake path:$HOME/src/Dev#android`. `.envrc` is not ignored in

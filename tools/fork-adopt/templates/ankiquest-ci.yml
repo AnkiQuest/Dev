@@ -38,4 +38,4 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     uses: AnkiQuest/Infra/.github/workflows/android-ci.yml@master
     with:
-      working-directory: {{GRADLE_DIR}}
+{{CI_WITH}}

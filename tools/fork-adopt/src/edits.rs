@@ -118,7 +118,7 @@ mod tests {
             upstream_spdx: "MIT".into(),
             repo: "Cards".into(),
             app: "Cards".into(),
-            gradle_dir: ".".into(),
+            build: crate::fork::Build::Gradle(".".into()),
             purpose: "Cards on a watch.".into(),
             ours: Ours::Agpl,
         }

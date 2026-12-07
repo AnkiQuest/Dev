@@ -185,8 +185,8 @@ pub fn agents_section(fork: &Fork, languages: &str) -> String {
 pub fn fork_commit(fork: &Fork) -> String {
     format!(
         "ci: add AnkiQuest CI, Nix, Dependabot and nightly builds\n\n\
-Use the shared workflows and dev shell from {ORG}/Infra, as the other\n\
-third-party forks do. Nightly debug APKs are published as\n\
+Use the shared workflows and dev shell from {ORG}/Infra, as the\n\
+other third-party forks do. Nightly debug APKs are published as\n\
 AnkiQuest-{app} on every push to master. NOTICE lists our files and\n\
 their licence ({ours}).\n\n{ASSISTED_BY}\n",
         app = fork.app,

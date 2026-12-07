@@ -25,7 +25,7 @@ cargo run -q --manifest-path tools/fork-adopt/Cargo.toml -- register <up> --purp
 
 Start one subagent with `model: "sonnet"` and this prompt, filled in:
 
-> Review two prepared branches against `.claude/skills/fork-adopt/references/review-checklist.md` in <Dev checkout>. Fork clone: <work>/<repo>, branch `ankiquest-ci`, PR body <work>/<repo>-pr.md. Dev clone: <dev>, branch `feat/fork-<repo>`, PR body <dev>/.git/fork-adopt-pr.md. Read only. Report each failed item with file and line, and nothing else.
+> Review two prepared branches against `.agents/skills/fork-adopt/references/review-checklist.md` in <Dev checkout>. Fork clone: <work>/<repo>, branch `ankiquest-ci`, PR body <work>/<repo>-pr.md. Dev clone: <dev>, branch `feat/fork-<repo>`, PR body <dev>/.git/fork-adopt-pr.md. Read only. Report each failed item with file and line, and nothing else.
 
 Fix what it reports. A wrong template or edit is fixed in `tools/fork-adopt` (with a test), not by hand.
 

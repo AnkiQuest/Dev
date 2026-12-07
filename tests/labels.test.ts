@@ -16,7 +16,7 @@ const workflows = path.join(root, '.github', 'workflows');
 const read = (file: string) => fs.readFileSync(path.join(workflows, file), 'utf8');
 const labels = JSON.parse(fs.readFileSync(path.join(root, 'labels.json'), 'utf8')) as Label[];
 
-// The rule, and where the jobs check it out: AnkiQuest/Dev's master in
+// The rule, and where the jobs check it out: AnkiQuest/Infra's master in
 // ./ankiquest-dev of the calling repository.
 const RULE = path.join(root, '.github', 'scripts', 'needs-review.ts');
 const CHECKOUT = './ankiquest-dev/';
@@ -102,7 +102,7 @@ interface Pull {
 
 // Requires the rule from the checkout path the jobs use.
 function jobRequire(file: string): unknown {
-  assert.ok(file.startsWith(CHECKOUT), `required ${file} outside the AnkiQuest/Dev checkout`);
+  assert.ok(file.startsWith(CHECKOUT), `required ${file} outside the AnkiQuest/Infra checkout`);
   return nodeRequire(path.join(root, file.slice(CHECKOUT.length)));
 }
 
@@ -488,7 +488,7 @@ test('one temporarily unavailable pull request leaves the rest of the sweep runn
     [{...add, number: 11}]);
 });
 
-test('the label jobs load their scripts from AnkiQuest/Dev, never pull request code', () => {
+test('the label jobs load their scripts from AnkiQuest/Infra, never pull request code', () => {
   const text = read(PULL_REQUESTS);
   const checkouts = [...text.matchAll(/uses: actions\/checkout@\S+.*\n {8}with:\n((?: {10}.*\n)+)/g)];
   assert.equal(checkouts.length, 1);

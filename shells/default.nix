@@ -60,7 +60,7 @@
   # cargo-ndk. Here the toolchain is fixed, so only accept targets it has.
   rustupTargets = pkgs.writeShellScriptBin "rustup" ''
     if [ "$1 $2" != "target add" ]; then
-      echo "rustup: not used here; AnkiQuest/Dev pins the toolchain" >&2
+      echo "rustup: not used here; AnkiQuest/Infra pins the toolchain" >&2
       exit 1
     fi
     shift 2

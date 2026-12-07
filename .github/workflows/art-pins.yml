@@ -153,7 +153,7 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --sparse -b "$branch" "https://github.com/$repo.git" "$dir"
             git -C "$dir" sparse-checkout set --no-cone /ankiquest-art.json
             old="$dir/ankiquest-art.json"
-            { art-pin body "$new" "$old"; echo; echo "AnkiQuest/Dev pushes pin updates to $branch directly. It opened this pull request because the push was refused; a later run of AnkiQuest-Sync merges it once its checks pass."; } > body.md
+            { art-pin body "$new" "$old"; echo; echo "AnkiQuest/Infra pushes pin updates to $branch directly. It opened this pull request because the push was refused; a later run of AnkiQuest-Sync merges it once its checks pass."; } > body.md
 
             source-watch land "$repo" art-release "$title" \
               "The pin file of $REPO release $TAG." \

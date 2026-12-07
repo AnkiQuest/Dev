@@ -1,6 +1,6 @@
 # Checks the rules under agents/, the files under sync/ and the tools the
 # sync, agents and art-pins jobs run (tools/fork-sync, tools/source-watch,
-# tools/art-pin, tools/backend-bump.sh). CI (ci.yml) lints and audits the
+# tools/art-pin, tools/backend-bump.sh) and tools/fork-adopt. CI (ci.yml) lints and audits the
 # workflows and checks the flake.
 name: Sync and agents check
 
@@ -74,13 +74,14 @@ jobs:
         with:
           workspaces: |
             tools/art-pin
+            tools/fork-adopt
             tools/fork-sync
             tools/source-watch
 
       - name: Format, lint and test
         run: |
           jq empty sync/watched.json sync/art-consumers.json sync/forks.json sync/mirrors.json
-          for tool in tools/art-pin tools/fork-sync tools/source-watch; do
+          for tool in tools/art-pin tools/fork-adopt tools/fork-sync tools/source-watch; do
             (
               cd "$tool"
               cargo fmt --check

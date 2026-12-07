@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: {{SPDX}}
 version: 2
 updates:
-  - package-ecosystem: gradle
-    directory: /{{GRADLE_DIR_ROOTED}}
+  - package-ecosystem: {{ECOSYSTEM}}
+    directory: /{{BUILD_DIR_ROOTED}}
     schedule:
       interval: weekly
     groups:
-      gradle:
+      {{ECOSYSTEM}}:
         patterns: ["*"]
     cooldown:
       default-days: 7

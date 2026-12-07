@@ -15,6 +15,7 @@ cargo run -q --manifest-path tools/fork-adopt/Cargo.toml -- register <up> --purp
 ```
 
 - `<App>` names the nightly APK `AnkiQuest-<App>`. Default: upstream's repository name.
+- A Flutter app (root `pubspec.yaml` and `android/`) is found without flags and gets the `build: flutter` workflows, Dependabot's `pub` and the `flutter` dev shell. For a Gradle app the tool finds the folder with `gradlew`; pass `--gradle-dir` when it can't.
 - `--purpose` is the repository table's sentence, such as "Review AnkiDroid or AnkiQuest cards on Wear OS watches."
 - `register` needs a clean checkout of Infra whose `origin` is AnkiQuest/Infra. It branches from `origin/master`, so use a second clone, not the one you work in.
 - Without `--apply` nothing changes on GitHub. Both commands prepare a local branch with one commit, write the PR body next to it and print every write they would make.

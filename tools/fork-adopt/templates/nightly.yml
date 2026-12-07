@@ -34,7 +34,6 @@ jobs:
       contents: write # replaces the nightly release and its tag
     with:
       name: AnkiQuest-{{APP}}
-      working-directory: {{GRADLE_DIR}}
-      gradle-args: -PabiSplits=true
+{{NIGHTLY_WITH}}
     secrets:
       DEBUG_KEYSTORE: ${{ secrets.NIGHTLY_DEBUG_KEYSTORE }}

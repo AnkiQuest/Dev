@@ -11,6 +11,10 @@ Keeps AnkiQuest's forks up to date with upstream, once a day and on demand
 | AnkiQuest/garmanki | sypianski/garmanki `master` |
 | AnkiQuest/ankidroid-mcp | ankimcp/ankidroid-mcp `main` |
 | AnkiQuest/AnkiconnectAndroid | KamWithK/AnkiconnectAndroid `master` |
+| AnkiQuest/Micro_Review_for_AnkiDroid | BenoitMarchand/Micro_Review_for_AnkiDroid `main` |
+| AnkiQuest/AnkiBlock | TrimeraDev/AnkiBlock `main` |
+| AnkiQuest/Hoshi-Reader-Android | HuangAntimony/Hoshi-Reader-Android `main` |
+| AnkiQuest/AnkiDroid-Wear | wlky/AnkiDroid-Wear `master` |
 | AnkiQuest/anki-core-i18n | ankitects/anki-core-i18n `main` |
 | AnkiQuest/anki-desktop-ftl | ankitects/anki-desktop-ftl `main` |
 

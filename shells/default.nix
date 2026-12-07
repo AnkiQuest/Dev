@@ -105,10 +105,10 @@
         '';
       });
 in {
-  # This repository, AnkiQuest-Sync and Agents: Nix, workflows
-  # (actionlint, zizmor) and the GitHub CLI.
+  # This repository: Nix, workflows (actionlint, zizmor), the GitHub CLI,
+  # and Rust for the tools the scheduled jobs run (tools/).
   default = pkgs.mkShell {
-    packages = with pkgs; [actionlint alejandra gh jq nixd zizmor];
+    packages = with pkgs; [actionlint alejandra gh jq nixd zizmor] ++ [rust.current];
   };
 
   # AnkiQuest.github.io: the gallery build (Node 22.18 or later, cwebp for

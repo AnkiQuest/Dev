@@ -1,0 +1,57 @@
+[
+  {
+    "source": "JSchoreels/anki",
+    "ref": "main",
+    "kind": "branch",
+    "mode": "history",
+    "target": "AnkiQuest/AnkiQuest-Anki",
+    "why": "Review complete filtered FSRS-7 and RWKV source histories while excluding non-redistributable model files.",
+    "reviewed": "3083f288fbfa03b35d61f2c53194bee4a3282eae"
+  },
+  {
+    "source": "open-spaced-repetition/fsrs-rs",
+    "ref": "main",
+    "kind": "branch",
+    "mode": "pin",
+    "package": "fsrs",
+    "target": "AnkiQuest/AnkiQuest-Anki",
+    "why": "FSRS, with JSchoreels' FSRS-7 work merged (open-spaced-repetition/fsrs-rs#485); Cargo.toml pins a commit"
+  },
+  {
+    "source": "Pedrubik2000/kuma3-anki-core",
+    "ref": "rwkv",
+    "kind": "branch",
+    "mode": "history",
+    "bootstrap_after": "JSchoreels/anki",
+    "target": "AnkiQuest/AnkiQuest-Anki",
+    "why": "Review the offline scheduler's complete filtered source history while excluding non-redistributable model files.",
+    "reviewed": "d4f47c2e4b455695ac737608f5d6565fc9171950"
+  },
+  {
+    "source": "Pedrubik2000/kuma3-anki-backend",
+    "ref": "rwkv",
+    "kind": "branch",
+    "mode": "merge",
+    "target": "AnkiQuest/Anki-Android-Backend",
+    "why": "kuma3's backend wiring, carried on our master"
+  },
+  {
+    "source": "JSchoreels/anki-core-i18n",
+    "ref": "fsrs7-i18n",
+    "kind": "branch",
+    "mode": "merge",
+    "target": "AnkiQuest/anki-core-i18n",
+    "why": "the strings of JSchoreels' FSRS-7 and RWKV work, carried on our master"
+  },
+  {
+    "source": "ankidroid/Anki-Android-Backend",
+    "ref": "main",
+    "kind": "version",
+    "file": "gradle.properties",
+    "key": "VERSION_NAME",
+    "mode": "port",
+    "target": "AnkiQuest/Anki-Android-Backend",
+    "why": "a new upstream backend version: merge the sync pull requests in AnkiQuest-Anki and AnkiQuest/Anki-Android-Backend, move the submodule, then publish",
+    "reviewed": "0.1.77-anki26.09.4"
+  }
+]

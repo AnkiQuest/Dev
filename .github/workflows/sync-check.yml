@@ -1,0 +1,98 @@
+# Checks the rules under agents/, the files under sync/ and the tools the
+# sync, agents and art-pins jobs run (tools/fork-sync, tools/source-watch,
+# tools/art-pin, tools/backend-bump.sh). CI (ci.yml) lints and audits the
+# workflows and checks the flake.
+name: Sync and agents check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its run; pushes to master and merge
+# queue entries each keep theirs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # agents/shared.md has no "This repository" heading; each section starts
+  # with it and has no other second-level heading. agents/upstream.md has no
+  # heading (the sync job adds "## Upstream guidance") and names {upstream}.
+  # Every repository the agents job writes to has a section.
+  agents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the rules' layout
+        run: |
+          status=0
+          if grep -qx '## This repository' agents/shared.md; then
+            echo "::error file=agents/shared.md::shared.md must not contain '## This repository'."
+            status=1
+          fi
+          for f in agents/repos/*.md; do
+            if [ "$(head -n1 "$f")" != '## This repository' ] || [ "$(grep -c '^## ' "$f")" != 1 ]; then
+              echo "::error file=$f::Must start with '## This repository' and have no other '## ' heading."
+              status=1
+            fi
+          done
+          if grep -q '^#' agents/upstream.md || ! grep -qF '{upstream}' agents/upstream.md; then
+            echo "::error file=agents/upstream.md::Must have no heading and contain '{upstream}'."
+            status=1
+          fi
+          targets=$(sed -n '/^  TARGETS: |/,/^    \]/p' .github/workflows/agents.yml | sed '1d' | jq -r '.[]')
+          for repo in $targets; do
+            if [ ! -f "agents/repos/${repo#*/}.md" ]; then
+              echo "::error file=.github/workflows/agents.yml::$repo has no agents/repos/${repo#*/}.md."
+              status=1
+            fi
+          done
+          exit $status
+
+  # The tools, each a Cargo package of its own, and the JSON they read.
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            tools/art-pin
+            tools/fork-sync
+            tools/source-watch
+
+      - name: Format, lint and test
+        run: |
+          jq empty sync/watched.json sync/art-consumers.json sync/forks.json sync/mirrors.json
+          for tool in tools/art-pin tools/fork-sync tools/source-watch; do
+            (
+              cd "$tool"
+              cargo fmt --check
+              cargo clippy --locked --all-targets -- -D warnings
+              cargo test --locked
+            )
+          done
+
+      # backend-bump.sh reads Maven Central: the newest backend must be
+      # found, and a version published already must count as served
+      - name: Check backend-bump.sh against Maven Central
+        run: |
+          latest=$(tools/backend-bump.sh latest)
+          test -n "$latest"
+          WAIT_MINUTES=0 tools/backend-bump.sh wait "$latest"

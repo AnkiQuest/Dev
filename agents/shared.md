@@ -147,7 +147,7 @@ ankidroid/Anki-Android          --pr-->  AnkiQuest/AnkiQuest-Android master  --H
 sypianski/garmanki              --pr-->  AnkiQuest/garmanki master
 ankimcp/ankidroid-mcp           --pr-->  AnkiQuest/ankidroid-mcp master
 KamWithK/AnkiconnectAndroid     --pr-->  AnkiQuest/AnkiconnectAndroid master
-BenoitMarchand/Micro_Review_for_AnkiDroid--pr-->  AnkiQuest/Micro_Review_for_AnkiDroid master
+BenoitMarchand/Micro_Review_for_AnkiDroid  --pr-->  AnkiQuest/Micro_Review_for_AnkiDroid master
 TrimeraDev/AnkiBlock            --pr-->  AnkiQuest/AnkiBlock master
 HuangAntimony/Hoshi-Reader-Android--pr-->  AnkiQuest/Hoshi-Reader-Android master
 wlky/AnkiDroid-Wear             --pr-->  AnkiQuest/AnkiDroid-Wear master

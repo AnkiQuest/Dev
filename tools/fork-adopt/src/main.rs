@@ -190,7 +190,9 @@ fn find_gradle(clone: &Path) -> Result<String, String> {
 /// Creates the fork, sets it up like the other forks and opens the CI pull request.
 fn adopt(args: &Args) -> Result<(), String> {
     let mode = args.mode;
+    // Absolute: git runs inside the clone and reads the commit message from here.
     let work = args.work.clone().ok_or("--work <dir> is required")?;
+    let work = std::path::absolute(&work).map_err(|e| format!("{}: {e}", work.display()))?;
     // The build is settled from the clone below.
     let mut fork = describe(args, Build::Gradle(".".into()))?;
     let full = fork.full();

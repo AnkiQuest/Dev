@@ -1,0 +1,12 @@
+[package]
+name = "fork-adopt"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "AGPL-3.0-or-later"
+description = "Forks a third-party AnkiDroid app into AnkiQuest and gives it the shared CI, Nix, Dependabot, nightly and AGENTS.md"
+publish = false
+
+# A workspace of its own, as the other tools.
+[workspace]
+

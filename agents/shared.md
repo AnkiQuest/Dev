@@ -24,8 +24,7 @@ All under [github.com/AnkiQuest](https://github.com/AnkiQuest). Every default br
 | AnkiBlock | TrimeraDev/AnkiBlock | Blocks distracting apps until the day's AnkiDroid or AnkiQuest reviews are done. |
 | Hoshi-Reader-Android | HuangAntimony/Hoshi-Reader-Android | Japanese EPUB reader with Yomitan lookup that mines cards into AnkiDroid or AnkiQuest. |
 | AnkiDroid-Wear | wlky/AnkiDroid-Wear | Review AnkiDroid or AnkiQuest cards on Wear OS watches. |
-| Dev | none | The development environment: dev shells, toolchain pins, shared workflows and label set, NixOS on WSL, NixOS and nix-darwin modules, Windows and dev container setup. The scheduled jobs (fork sync, watched sources, mirrors, `AGENTS.md` distribution, art pins) and the source of every `AGENTS.md` (`agents/`). |
-| Hosting | none | The NixOS configuration of the host that serves ankiquest.org (private); a submodule of float3/nixos. |
+| Dev | none | The development environment: dev shells, toolchain pins, shared workflows and label set, NixOS on WSL, NixOS and nix-darwin modules, Windows and dev container setup. The NixOS configuration of the host that serves ankiquest.org (`hosting/`). The scheduled jobs (fork sync, watched sources, mirrors, `AGENTS.md` distribution, art pins) and the source of every `AGENTS.md` (`agents/`). |
 | AnkiQuest.github.io | none | Art: the pose masters, the archive, the exporter and the `art-<N>` releases, under `art/`. The art gallery (coming). |
 
 ## People
@@ -120,7 +119,7 @@ Write new code in Rust, or TypeScript for the web, when the platform allows it. 
 - Never link to an agent session (such as `claude.ai/code/session_…`) in commits, pull requests, issues or comments.
 - No emoji in commits, pull requests, issues or comments.
 - Never commit secrets, tokens or personal data. Secrets live on the servers, outside the repositories.
-- Dev is public, so every `agents/repos/<repository>.md` is public, including the sections of private repositories such as AnkiQuest/Hosting. They say what the repository is and how to work in it, and never name private hosts, addresses, ports, user names, secret paths, cloud account or region details, or the internal network layout.
+- Dev is public, so `hosting/` and every `agents/repos/<repository>.md` are public, including the sections of private repositories. The sections say what the repository is and how to work in it. None of it names private hosts, addresses, ports, user names, secret paths, cloud account or region details, or the internal network layout.
 
 ## Reviews
 

@@ -7,7 +7,8 @@ container.
 
 It also holds AnkiQuest's scheduled jobs and their tools ([sync/](sync/README.md),
 `tools/fork-sync`, `tools/source-watch`, `tools/art-pin`) and the source of
-every repository's `AGENTS.md` ([agents/](agents/README.md)).
+every repository's `AGENTS.md` ([agents/](agents/README.md)), and the NixOS
+configuration of the host that serves ankiquest.org ([hosting/](hosting/README.md)).
 
 | Shell | Repositories | Main tools |
 |---|---|---|

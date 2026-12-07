@@ -4,8 +4,7 @@ let
   # The address before ankiquest.org. Released apps saved it and move to
   # `domain` once /api/capabilities names it as public_url; until then their
   # API calls are answered here. Browsers go to `domain`, where the server's
-  # Origin check expects them. nginx gets its
-  # certificate itself.
+  # Origin check expects them. nginx gets its certificate itself.
   oldDomain = "ankiquest.rationality-munich.com";
 in
   {
@@ -16,8 +15,9 @@ in
     inputs,
     ...
   }: {
-    # The public AnkiQuest server: an EC2 instance, booted from
-    # the official NixOS AMI. It is too small to build itself.
+    # The public AnkiQuest server: an EC2 instance, booted from the official
+    # NixOS AMI. It is too small to build itself. float3/nixos adds the
+    # private settings and deploys it (see the README).
     imports = [
       (modulesPath + "/virtualisation/amazon-image.nix")
       "${paths.roles}/base.nix"

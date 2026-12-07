@@ -1,13 +1,19 @@
-# AnkiQuest/Hosting
+# hosting/
 
 The NixOS configuration of the host that serves ankiquest.org.
 
-It is mounted as a git submodule in float3/nixos, and `configuration.nix` imports roles and modules from there through the `paths` argument, so it only builds there. To change the server: commit here, then commit the new submodule revision in float3/nixos and deploy from there (see its README).
+`configuration.nix` is a NixOS module with what may be public: the
+AnkiQuest service, nginx, ACME and the memory limits. float3/nixos
+(private) imports it from AnkiQuest/Dev, adds the rest (logins, keys,
+secret files, OAuth clients, the privacy notice's details, backups), and
+builds and deploys the host. The module takes float3/nixos's `paths` and
+`inputs` arguments, so it builds only there; Dev's own flake doesn't
+evaluate it.
 
-- `configuration.nix`: the host, nginx, ACME and the AnkiQuest service settings.
+To change the server: merge the change here, move float3/nixos's
+AnkiQuest/Dev input to that commit, and deploy from there (see its
+README).
 
-The history up to the split comes from float3/nixos.
-
-## Licence
-
-AGPL-3.0-or-later ([LICENSE](LICENSE)).
+The history before AnkiQuest/Hosting existed comes from float3/nixos. Both
+parts are filtered: commits that only changed private values are gone, and
+the rest no longer contain them.

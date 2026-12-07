@@ -63,7 +63,6 @@ env:
       "AnkiQuest/anki-core-i18n",
       "AnkiQuest/anki-desktop-ftl",
       "AnkiQuest/Dev",
-      "AnkiQuest/Hosting",
       "AnkiQuest/AnkiQuest.github.io"
     ]
 

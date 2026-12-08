@@ -2,7 +2,9 @@
 //! Adopts a third-party AnkiDroid app as an AnkiQuest fork.
 //!
 //! fork-adopt fork <owner/repo> --app <Name> --work <dir> [--purpose <text>] [--gradle-dir <dir>] [--apply]
-//! fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--apply]
+//! fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--gradle-dir <dir>] [--apply]
+//!
+//! A Flutter app (root `pubspec.yaml` and `android/`) is found without flags.
 //!
 //! Without `--apply` nothing changes on GitHub: the fork's branch and the Infra
 //! branch are prepared locally for review, and every write is printed.
@@ -17,7 +19,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use fork::{Fork, ORG};
+use fork::{Build, Fork, ORG};
 use run::{Effect, Mode, run};
 
 const CI_BRANCH: &str = "ankiquest-ci";
@@ -25,7 +27,7 @@ const MASTER: &str = "master";
 
 const USAGE: &str = "usage:
   fork-adopt fork <owner/repo> --app <Name> --work <dir> [--gradle-dir <dir>] [--apply]
-  fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--apply]";
+  fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--gradle-dir <dir>] [--apply]";
 
 /// The parsed command line.
 struct Args {
@@ -99,7 +101,7 @@ fn git(mode: Mode, effect: Effect, dir: &Path, args: &[&str]) -> Result<String, 
 
 /// Reads upstream from GitHub and settles our licence. Stops when a person
 /// has to decide it.
-fn describe(args: &Args, gradle_dir: String) -> Result<Fork, String> {
+fn describe(args: &Args, build: Build) -> Result<Fork, String> {
     let info = gh(
         Mode::Apply,
         Effect::Read,
@@ -123,10 +125,44 @@ fn describe(args: &Args, gradle_dir: String) -> Result<Fork, String> {
         upstream_spdx,
         app: args.app.clone().unwrap_or_else(|| repo.clone()),
         repo,
-        gradle_dir,
+        build,
         purpose: args.purpose.clone().unwrap_or_default(),
         ours,
     })
+}
+
+/// How the clone builds: `--gradle-dir` if given, Flutter with a root
+/// `pubspec.yaml` and an `android/` folder, else the folder with `gradlew`.
+fn find_build(clone: &Path, gradle_dir: &Option<String>) -> Result<Build, String> {
+    if let Some(dir) = gradle_dir {
+        return Ok(Build::Gradle(dir.clone()));
+    }
+    if clone.join("pubspec.yaml").is_file() && clone.join("android").is_dir() {
+        return Ok(Build::Flutter);
+    }
+    find_gradle(clone).map(Build::Gradle)
+}
+
+/// How upstream builds, read from GitHub: `--gradle-dir` if given, Flutter
+/// with a root `pubspec.yaml`, else Gradle at the root.
+fn upstream_build(args: &Args) -> Result<Build, String> {
+    if let Some(dir) = &args.gradle_dir {
+        return Ok(Build::Gradle(dir.clone()));
+    }
+    let names = gh(
+        Mode::Apply,
+        Effect::Read,
+        &[
+            "api",
+            &format!("repos/{}/contents", args.upstream),
+            "--jq",
+            ".[].name",
+        ],
+    )?;
+    if names.lines().any(|name| name == "pubspec.yaml") {
+        return Ok(Build::Flutter);
+    }
+    Ok(Build::Gradle(".".into()))
 }
 
 /// The folder holding `gradlew`: the root, or one level down.
@@ -154,8 +190,11 @@ fn find_gradle(clone: &Path) -> Result<String, String> {
 /// Creates the fork, sets it up like the other forks and opens the CI pull request.
 fn adopt(args: &Args) -> Result<(), String> {
     let mode = args.mode;
+    // Absolute: git runs inside the clone and reads the commit message from here.
     let work = args.work.clone().ok_or("--work <dir> is required")?;
-    let mut fork = describe(args, String::new())?;
+    let work = std::path::absolute(&work).map_err(|e| format!("{}: {e}", work.display()))?;
+    // The build is settled from the clone below.
+    let mut fork = describe(args, Build::Gradle(".".into()))?;
     let full = fork.full();
 
     // The fork, unless it exists already
@@ -274,10 +313,7 @@ fn adopt(args: &Args) -> Result<(), String> {
             &format!("origin/{}", fork.upstream_branch),
         ],
     )?;
-    fork.gradle_dir = match &args.gradle_dir {
-        Some(dir) => dir.clone(),
-        None => find_gradle(&clone)?,
-    };
+    fork.build = find_build(&clone, &args.gradle_dir)?;
     for (path, text) in render::files(&fork) {
         let target = clone.join(&path);
         if target.exists() && path != "NOTICE" {
@@ -333,10 +369,10 @@ fn adopt(args: &Args) -> Result<(), String> {
         body.display()
     );
     println!(
-        "licence: upstream {}, ours {}; gradle dir: {}",
+        "licence: upstream {}, ours {}; build: {:?}",
         fork.upstream_spdx,
         fork.ours.spdx(),
-        fork.gradle_dir
+        fork.build
     );
     println!("hill: give NIGHTLY_DEBUG_KEYSTORE and FORK_SYNC_TOKEN access to {full}");
     Ok(())
@@ -384,7 +420,7 @@ fn register(args: &Args) -> Result<(), String> {
     if args.purpose.is_none() {
         return Err("--purpose is required: one sentence on what the app does".into());
     }
-    let fork = describe(args, ".".into())?;
+    let fork = describe(args, upstream_build(args)?)?;
     let branch = format!("feat/fork-{}", fork.repo.to_lowercase());
     git(
         Mode::Apply,

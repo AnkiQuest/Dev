@@ -120,7 +120,7 @@ pub fn agents_section(fork: &Fork, languages: &str) -> String {
 pub fn fork_commit(fork: &Fork) -> String {
     format!(
         "ci: add AnkiQuest CI, Nix, Dependabot and nightly builds\n\n\
-Use the shared workflows and dev shell from {ORG}/Dev, as the other\n\
+Use the shared workflows and dev shell from {ORG}/Infra, as the other\n\
 third-party forks do. Nightly debug APKs are published as\n\
 AnkiQuest-{app} on every push to master. NOTICE lists our files and\n\
 their licence ({ours}).\n\n{ASSISTED_BY}\n",
@@ -132,7 +132,7 @@ their licence ({ours}).\n\n{ASSISTED_BY}\n",
 pub fn fork_pr(fork: &Fork) -> String {
     let files: String = files(fork)
         .iter()
-        .map(|(path, _)| format!("| `{path}` | AnkiQuest/Dev template |\n"))
+        .map(|(path, _)| format!("| `{path}` | AnkiQuest/Infra template |\n"))
         .collect();
     format!(
         "> [!NOTE]\n> {ASSISTED_BY}\n\n\
@@ -142,7 +142,7 @@ Adds the CI, Nix shell, Dependabot and nightly builds every third-party fork has
 Before the first nightly run:\n\n\
 - The `NIGHTLY_DEBUG_KEYSTORE` organization secret needs access to {full}.\n\
 - `FORK_SYNC_TOKEN` needs access to {full} for the sync job.\n\
-- The app's Gradle build must accept `-PabiSplits=true` (see AnkiQuest/Dev `tools/fork-adopt`).\n\n\
+- The app's Gradle build must accept `-PabiSplits=true` (see AnkiQuest/Infra `tools/fork-adopt`).\n\n\
 Tests: not run here; CI runs them.\n",
         full = fork.full(),
     )

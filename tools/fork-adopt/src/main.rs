@@ -2,9 +2,9 @@
 //! Adopts a third-party AnkiDroid app as an AnkiQuest fork.
 //!
 //! fork-adopt fork <owner/repo> --app <Name> --work <dir> [--purpose <text>] [--gradle-dir <dir>] [--apply]
-//! fork-adopt register <owner/repo> --purpose <text> --dev <Dev checkout> [--apply]
+//! fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--apply]
 //!
-//! Without `--apply` nothing changes on GitHub: the fork's branch and the Dev
+//! Without `--apply` nothing changes on GitHub: the fork's branch and the Infra
 //! branch are prepared locally for review, and every write is printed.
 
 mod edits;
@@ -25,7 +25,7 @@ const MASTER: &str = "master";
 
 const USAGE: &str = "usage:
   fork-adopt fork <owner/repo> --app <Name> --work <dir> [--gradle-dir <dir>] [--apply]
-  fork-adopt register <owner/repo> --purpose <text> --dev <Dev checkout> [--apply]";
+  fork-adopt register <owner/repo> --purpose <text> --infra <Infra checkout> [--apply]";
 
 /// The parsed command line.
 struct Args {
@@ -35,7 +35,7 @@ struct Args {
     app: Option<String>,
     purpose: Option<String>,
     work: Option<PathBuf>,
-    dev: Option<PathBuf>,
+    infra: Option<PathBuf>,
     gradle_dir: Option<String>,
 }
 
@@ -53,7 +53,7 @@ fn parse() -> Result<Args, String> {
         app: None,
         purpose: None,
         work: None,
-        dev: None,
+        infra: None,
         gradle_dir: None,
     };
     while let Some(flag) = raw.next() {
@@ -66,7 +66,7 @@ fn parse() -> Result<Args, String> {
             "--app" => args.app = Some(value),
             "--purpose" => args.purpose = Some(value),
             "--work" => args.work = Some(value.into()),
-            "--dev" => args.dev = Some(value.into()),
+            "--infra" => args.infra = Some(value.into()),
             "--gradle-dir" => args.gradle_dir = Some(value),
             _ => return Err(format!("unknown flag {flag}\n{USAGE}")),
         }
@@ -374,10 +374,13 @@ fn at_master(dev: &Path, path: &str) -> Result<String, String> {
     Ok(text + "\n")
 }
 
-/// Registers the fork in Dev: sync, agents and the shared rules.
+/// Registers the fork in Infra: sync, agents and the shared rules.
 fn register(args: &Args) -> Result<(), String> {
     let mode = args.mode;
-    let dev = args.dev.clone().ok_or("--dev <Dev checkout> is required")?;
+    let dev = args
+        .infra
+        .clone()
+        .ok_or("--infra <Infra checkout> is required")?;
     if args.purpose.is_none() {
         return Err("--purpose is required: one sentence on what the app does".into());
     }
@@ -453,7 +456,7 @@ fn register(args: &Args) -> Result<(), String> {
         &["push", "--set-upstream", "origin", &branch],
     )?;
     let title = format!("feat(agents): add {}", fork.full());
-    let dev_repo = format!("{ORG}/Dev");
+    let dev_repo = format!("{ORG}/Infra");
     gh(
         mode,
         Effect::Write,

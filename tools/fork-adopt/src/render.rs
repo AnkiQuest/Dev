@@ -27,7 +27,7 @@ const TEMPLATES: &[(&str, &str)] = &[
         ".github/dependabot.yml",
         include_str!("../templates/dependabot.yml"),
     ),
-    ("flake.nix", include_str!("../templates/flake.nix")),
+    ("flake.nix", include_str!("../templates/flake.nix.in")),
     ("flake.lock", include_str!("../templates/flake.lock")),
 ];
 

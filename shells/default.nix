@@ -156,6 +156,12 @@ in {
   android = androidShell {sdk = "app";};
   android-emulator = androidShell {sdk = "emulator";};
 
+  # AnkiQuest/AnkiBlock and other Flutter apps: Flutter on the android shell.
+  flutter = androidShell {
+    sdk = "app";
+    packages = [pkgs.flutter];
+  };
+
   # AnkiQuest/Anki-Android-Backend: the app SDK plus NDK r28c and r29, Rust for
   # the Android targets and Anki's build tools.
   android-backend = androidShell {

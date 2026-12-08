@@ -16,6 +16,7 @@ configuration of the host that serves ankiquest.org ([hosting/](hosting/README.m
 | `desktop` | AnkiQuest-Desktop | Rust 1.100.0, Python 3.12, pyflakes, uv, Node 22 |
 | `android` | AnkiQuest-Android, AnkiQuest/ankidroid-mcp, AnkiQuest/AnkiconnectAndroid, AnkiQuest/garmanki (`android/`) | JBR 21, Android SDK (platforms 36, 37.0, 37.1; build tools 35.0.0, 36.0.0, 37.0.0), Node 22 |
 | `android-emulator` | the same | `android` plus the emulator and an Android 36 system image |
+| `flutter` | AnkiQuest/AnkiBlock | `android` plus Flutter from nixpkgs |
 | `android-backend` | AnkiQuest/Anki-Android-Backend | `android` plus NDK r28c and r29, Rust 1.99.0 (Android targets), cargo-ndk, Anki's build tools |
 | `anki` | AnkiQuest-Anki | Rust 1.99.0, Node 22, Yarn 4, protoc, uv, n2, ninja, just, rsync |
 | `gallery` | AnkiQuest.github.io | Node 22, cwebp |

@@ -374,7 +374,9 @@ fn adopt(args: &Args) -> Result<(), String> {
         fork.ours.spdx(),
         fork.build
     );
-    println!("hill: give COMPANION_RELEASE_KEYSTORE, COMPANION_RELEASE_KEY_PASSWORD and FORK_SYNC_TOKEN access to {full}");
+    println!(
+        "hill: give COMPANION_RELEASE_KEYSTORE, COMPANION_RELEASE_KEY_PASSWORD and FORK_SYNC_TOKEN access to {full}"
+    );
     Ok(())
 }
 

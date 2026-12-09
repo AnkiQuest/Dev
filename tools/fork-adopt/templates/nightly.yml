@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: {{SPDX}}
-# Builds debug APKs on every push to master, one per ABI and a universal one,
+# Builds release APKs on every push to master, one per ABI and a universal one,
 # and publishes them as the "nightly" pre-release, replacing the previous one.
 # The newest builds are always at
 #   https://github.com/AnkiQuest/{{REPO}}/releases/download/nightly/AnkiQuest-{{APP}}-nightly-<abi>.apk
@@ -35,5 +35,10 @@ jobs:
     with:
       name: AnkiQuest-{{APP}}
 {{NIGHTLY_WITH}}
+      build-type: release
+      signing: apksigner
+      key-alias: ankiquest-companions
+      cert-subject: CN=AnkiQuest Companions
     secrets:
-      DEBUG_KEYSTORE: ${{ secrets.NIGHTLY_DEBUG_KEYSTORE }}
+      SIGNING_KEYSTORE: ${{ secrets.COMPANION_RELEASE_KEYSTORE }}
+      SIGNING_KEY_PASSWORD: ${{ secrets.COMPANION_RELEASE_KEY_PASSWORD }}

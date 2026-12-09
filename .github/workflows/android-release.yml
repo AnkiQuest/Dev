@@ -27,8 +27,12 @@
 #         name: AnkiQuest-GarmAnki
 #         working-directory: android
 #         gradle-args: -PabiSplits=true
+#         build-type: release
+#         signing: apksigner
+#         key-alias: ankiquest-companions
 #       secrets:
-#         DEBUG_KEYSTORE: ${{ secrets.NIGHTLY_DEBUG_KEYSTORE }}
+#         SIGNING_KEYSTORE: ${{ secrets.COMPANION_RELEASE_KEYSTORE }}
+#         SIGNING_KEY_PASSWORD: ${{ secrets.COMPANION_RELEASE_KEY_PASSWORD }}
 name: Android release
 
 on:
@@ -56,18 +60,24 @@ on:
         description: The Gradle project's directory.
         type: string
         default: .
-      gradle-task:
-        description: The Gradle task that builds the APKs.
+      build-type:
+        description: >-
+          debug or release. A release build is unsigned or signed with a
+          throwaway key, so it needs signing apksigner.
         type: string
-        default: :app:assembleDebug
+        default: debug
+      gradle-task:
+        description: The Gradle task that builds the APKs; empty for :app:assemble<Build-type>.
+        type: string
+        default: ""
       gradle-args:
         description: Further Gradle arguments, such as the property that enables ABI splits.
         type: string
         default: ""
       apk-dir:
-        description: Where the Gradle task writes the APKs, relative to working-directory.
+        description: Where the Gradle task writes the APKs, relative to working-directory; empty for app/build/outputs/apk/<build-type>.
         type: string
-        default: app/build/outputs/apk/debug
+        default: ""
       local-properties:
         description: Lines appended to local.properties before the build.
         type: string
@@ -194,7 +204,13 @@ jobs:
           BUILD: ${{ inputs.build }}
           RELEASE: ${{ inputs.release }}
           SIGNING: ${{ inputs.signing }}
+          BUILD_TYPE: ${{ inputs.build-type }}
         run: |
+          case "$BUILD_TYPE" in debug|release) ;; *) echo "::error::build-type must be debug or release"; exit 1 ;; esac
+          if [ "$BUILD_TYPE" = release ] && [ "$SIGNING" != apksigner ]; then
+            echo "::error::a release build needs signing: apksigner"
+            exit 1
+          fi
           case "$BUILD" in gradle|flutter) ;; *) echo "::error::build must be gradle or flutter"; exit 1 ;; esac
           case "$RELEASE" in nightly|tag|none) ;; *) echo "::error::release must be nightly, tag or none"; exit 1 ;; esac
           case "$SIGNING" in debug|apksigner) ;; *) echo "::error::signing must be debug or apksigner"; exit 1 ;; esac
@@ -261,10 +277,14 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         env:
           TASK: ${{ inputs.gradle-task }}
+          BUILD_TYPE: ${{ inputs.build-type }}
           ARGS: ${{ inputs.gradle-args }}
           LOCAL_PROPERTIES: ${{ inputs.local-properties }}
           SHELL_KIND: ${{ inputs.shell }}
         run: |
+          if [ -z "$TASK" ]; then
+            TASK=":app:assemble${BUILD_TYPE^}"
+          fi
           if [ -n "$LOCAL_PROPERTIES" ]; then
             printf '%s\n' "$LOCAL_PROPERTIES" >> local.properties
           fi
@@ -277,21 +297,23 @@ jobs:
           esac
 
       # One APK per ABI, then the universal one, which Flutter names
-      # app-debug.apk; copy it under the name the next step looks for.
+      # app-<build-type>.apk; copy it under the name the next step looks for.
       - name: Build with Flutter
         if: inputs.build == 'flutter'
+        env:
+          BUILD_TYPE: ${{ inputs.build-type }}
         run: |
-          flutter build apk --debug --split-per-abi
-          flutter build apk --debug
+          flutter build apk "--$BUILD_TYPE" --split-per-abi
+          flutter build apk "--$BUILD_TYPE"
           cd build/app/outputs/flutter-apk
-          cp app-debug.apk app-universal-debug.apk
+          cp "app-$BUILD_TYPE.apk" "app-universal-$BUILD_TYPE.apk"
 
       # One APK per ABI and the universal one, under their asset names. A pattern
       # with a dash on both sides keeps x86 from matching x86_64.
       - name: Collect APKs
         env:
           BUILD: ${{ inputs.build }}
-          APK_DIR: ${{ inputs.working-directory }}/${{ inputs.apk-dir }}
+          APK_DIR: ${{ inputs.working-directory }}/${{ inputs.apk-dir || format('app/build/outputs/apk/{0}', inputs.build-type) }}
           ABIS: ${{ inputs.abis }}
           NAME: ${{ inputs.name }}
           VERSION: ${{ inputs.version }}

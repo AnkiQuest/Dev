@@ -205,7 +205,7 @@ Claude Code, writing for hill:\n\n\
 Adds the CI, Nix shell, Dependabot and nightly builds every third-party fork has.\n\n\
 | File | Source |\n|---|---|\n{files}\n\
 Before the first nightly run:\n\n\
-- The `NIGHTLY_DEBUG_KEYSTORE` organization secret needs access to {full}.\n\
+- The `COMPANION_RELEASE_KEYSTORE` and `COMPANION_RELEASE_KEY_PASSWORD` organization secrets need access to {full}.\n\
 - `FORK_SYNC_TOKEN` needs access to {full} for the sync job.\n\
 {needs}\n\
 Tests: not run here; CI runs them.\n",

@@ -78,6 +78,23 @@ on:
       java-version:
         type: string
         default: "17"
+      submodules:
+        description: Submodule paths to check out, recursively, space-separated; empty for none.
+        type: string
+        default: ""
+      shell:
+        description: >-
+          Where Gradle runs: runner (setup-java and setup-gradle) or nix (the
+          repository's own `nix develop` shell, for apps that also need Rust,
+          the NDK or CMake).
+        type: string
+        default: runner
+      abis:
+        description: >-
+          gradle only. The ABIs with an APK of their own, space-separated; a
+          universal APK is always expected too.
+        type: string
+        default: arm64-v8a armeabi-v7a x86_64 x86
       signing:
         description: >-
           debug: Gradle signs; the DEBUG_KEYSTORE secret, if set, becomes the
@@ -189,14 +206,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check out the submodules
+        if: ${{ inputs.submodules != '' }}
+        env:
+          SUBMODULES: ${{ inputs.submodules }}
+        run: |
+          # SUBMODULES is split into words on purpose: it holds several paths.
+          # shellcheck disable=SC2086
+          git submodule update --init --recursive -- $SUBMODULES
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: inputs.shell == 'runner'
         with:
           distribution: ${{ inputs.java-distribution }}
           java-version: ${{ inputs.java-version }}
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        if: inputs.build == 'gradle'
+        if: inputs.build == 'gradle' && inputs.shell == 'runner'
         with:
           cache-provider: basic
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        if: ${{ inputs.build == 'gradle' && inputs.shell == 'nix' }}
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         if: inputs.build == 'flutter'
         with:
@@ -226,13 +257,18 @@ jobs:
           TASK: ${{ inputs.gradle-task }}
           ARGS: ${{ inputs.gradle-args }}
           LOCAL_PROPERTIES: ${{ inputs.local-properties }}
+          SHELL_KIND: ${{ inputs.shell }}
         run: |
           if [ -n "$LOCAL_PROPERTIES" ]; then
             printf '%s\n' "$LOCAL_PROPERTIES" >> local.properties
           fi
           # ARGS is split into words on purpose: it holds several arguments.
           # shellcheck disable=SC2086
-          ./gradlew "$TASK" $ARGS --no-daemon
+          case "$SHELL_KIND" in
+            runner) ./gradlew "$TASK" $ARGS --no-daemon ;;
+            nix) nix develop -c ./gradlew "$TASK" $ARGS --no-daemon ;;
+            *) echo "::error::shell must be runner or nix"; exit 1 ;;
+          esac
 
       # One APK per ABI, then the universal one, which Flutter names
       # app-debug.apk; copy it under the name the next step looks for.
@@ -250,11 +286,12 @@ jobs:
         env:
           BUILD: ${{ inputs.build }}
           APK_DIR: ${{ inputs.working-directory }}/${{ inputs.apk-dir }}
+          ABIS: ${{ inputs.abis }}
           NAME: ${{ inputs.name }}
           VERSION: ${{ inputs.version }}
         run: |
           shopt -s nullglob
-          variants="arm64-v8a armeabi-v7a x86_64 x86 universal"
+          variants="$ABIS universal"
           if [ "$BUILD" = flutter ]; then
             APK_DIR=build/app/outputs/flutter-apk
             variants="arm64-v8a armeabi-v7a x86_64 universal"

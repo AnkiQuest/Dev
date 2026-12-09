@@ -35,6 +35,17 @@ on:
           and flutter only the one matching build runs.
         type: string
         default: gradle flutter nix
+      submodules:
+        description: Submodule paths to check out, recursively, space-separated; empty for none.
+        type: string
+        default: ""
+      shell:
+        description: >-
+          Where Gradle runs: runner (setup-java and setup-gradle) or nix (the
+          repository's own `nix develop` shell, for apps that also need Rust,
+          the NDK or CMake).
+        type: string
+        default: runner
       skip:
         description: >-
           Report the jobs as passed without running them, for a change that
@@ -64,15 +75,36 @@ jobs:
         if: ${{ !inputs.skip }}
         with:
           persist-credentials: false
+      - name: Check out the submodules
+        if: ${{ !inputs.skip && inputs.submodules != '' }}
+        working-directory: .
+        env:
+          SUBMODULES: ${{ inputs.submodules }}
+        run: |
+          # SUBMODULES is split into words on purpose: it holds several paths.
+          # shellcheck disable=SC2086
+          git submodule update --init --recursive -- $SUBMODULES
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: ${{ !inputs.skip }}
+        if: ${{ !inputs.skip && inputs.shell == 'runner' }}
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        if: ${{ !inputs.skip }}
+        if: ${{ !inputs.skip && inputs.shell == 'runner' }}
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        if: ${{ !inputs.skip && inputs.shell == 'nix' }}
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
       - if: ${{ !inputs.skip }}
-        run: ./gradlew assembleDebug lintDebug testDebugUnitTest
+        env:
+          SHELL_KIND: ${{ inputs.shell }}
+        run: |
+          case "$SHELL_KIND" in
+            runner) ./gradlew assembleDebug lintDebug testDebugUnitTest ;;
+            nix) nix develop -c ./gradlew assembleDebug lintDebug testDebugUnitTest ;;
+            *) echo "::error::shell must be runner or nix"; exit 1 ;;
+          esac
 
   flutter:
     if: inputs.build == 'flutter' && contains(inputs.jobs, 'flutter')
@@ -118,6 +150,14 @@ jobs:
         if: ${{ !inputs.skip }}
         with:
           persist-credentials: false
+      - name: Check out the submodules
+        if: ${{ !inputs.skip && inputs.submodules != '' }}
+        env:
+          SUBMODULES: ${{ inputs.submodules }}
+        run: |
+          # SUBMODULES is split into words on purpose: it holds several paths.
+          # shellcheck disable=SC2086
+          git submodule update --init --recursive -- $SUBMODULES
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         if: ${{ !inputs.skip }}
         with:

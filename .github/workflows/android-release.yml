@@ -80,8 +80,8 @@ on:
         default: "17"
       signing:
         description: >-
-          debug: Gradle signs; the DEBUG_KEYSTORE secret, if set, becomes the
-          debug key. apksigner: every APK is signed again with SIGNING_KEYSTORE;
+          debug: Gradle signs with the DEBUG_KEYSTORE secret as the debug key;
+          without it only release none works. apksigner: every APK is signed again with SIGNING_KEYSTORE;
           without it a tag fails and a nightly is not published.
         type: string
         default: debug
@@ -147,7 +147,7 @@ on:
         default: 30
     secrets:
       DEBUG_KEYSTORE:
-        description: signing debug. A base64 debug keystore, so each nightly installs over the last.
+        description: signing debug. A base64 debug keystore, so each nightly installs over the last. Required unless release is none.
         required: false
       SIGNING_KEYSTORE:
         description: signing apksigner. The base64 release keystore.
@@ -205,15 +205,21 @@ jobs:
 
       # Debug builds are signed with ~/.android/debug.keystore. Every runner
       # makes a new one, and Android refuses to install an update signed with
-      # a different key, so a fixed key comes from this secret. Without it the
-      # build still works, but each nightly must be uninstalled first.
+      # a different key, so a fixed key comes from this secret. A published
+      # build without it would make everyone uninstall first, so it fails;
+      # an unpublished one (release: none) may use the runner's key.
       - name: Use the debug signing key
         if: inputs.signing == 'debug'
         env:
           KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+          RELEASE: ${{ inputs.release }}
         run: |
           if [ -z "$KEYSTORE" ]; then
-            echo "::warning::DEBUG_KEYSTORE is not set: these APKs will not install over the previous ones"
+            if [ "$RELEASE" != none ]; then
+              echo "::error::DEBUG_KEYSTORE is not set: published APKs would not install over the previous ones"
+              exit 1
+            fi
+            echo "::notice::DEBUG_KEYSTORE is not set: the runner's own debug key signs these unpublished APKs"
             exit 0
           fi
           mkdir -p ~/.android
